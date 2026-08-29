@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akafaraz Spy Missions</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Trebuchet MS','Segoe UI',sans-serif; }
+body { background:linear-gradient(135deg,#0f0c29,#302b63,#24243e); min-height:100vh; color:#fff; padding:16px; }
+.container { max-width:840px; margin:0 auto; }
+.header { text-align:center; padding:16px; }
+.header h1 { color:#ffd166; font-size:1.7em; letter-spacing:1px; }
+.header p { color:#c9c2ff; font-size:0.85em; margin-top:4px; }
+.menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:10px; }
+.card { background:#1c1848; border-radius:14px; padding:16px; cursor:pointer; border:2px solid #3a3480; transition:.2s; }
+.card:hover { border-color:#ffd166; transform:translateY(-2px); }
+.tier { display:inline-block; font-size:0.65em; font-weight:bold; padding:3px 8px; border-radius:20px; margin-bottom:6px; color:#1a0b3d; }
+.t1 { background:#06d6a0; } .t2 { background:#ffd166; } .t3 { background:#ef476f; color:#fff; }
+.card h3 { font-size:1.05em; margin:4px 0; color:#fff; }
+.card p { font-size:0.78em; color:#b8b3e0; }
+.panel { background:#161233; border-radius:16px; padding:20px; }
+.back-btn { background:#ffd166; color:#1a0b3d; border:none; padding:8px 16px; border-radius:8px; font-weight:bold; cursor:pointer; margin-bottom:14px; }
+.code-track { display:flex; justify-content:center; gap:10px; margin:14px 0; }
+.code-slot { width:36px; height:46px; border:2px solid #4a4480; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.4em; font-weight:bold; background:#0f0c29; color:#4a4480; }
+.code-slot.on { border-color:#06d6a0; color:#06d6a0; background:#0d2b25; }
+.grid-box { background:#0f0c29; border:2px solid #ffd166; border-radius:12px; padding:14px; margin-bottom:8px; font-size:1.5em; line-height:1.8; text-align:center; letter-spacing:3px; }
+.grid-note { font-size:0.75em; color:#b8b3e0; text-align:center; margin-bottom:14px; }
+.story-box { background:#241f5c; border-left:4px solid #06d6a0; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:0.85em; line-height:1.5; color:#dcd8ff; font-style:italic; }
+.challenge { background:#201c4d; border-radius:12px; padding:16px; margin-bottom:14px; border-left:4px solid #ffd166; }
+.challenge.locked { opacity:0.3; pointer-events:none; }
+.challenge.solved { border-left-color:#06d6a0; }
+.challenge h4 { margin-bottom:8px; color:#ffd166; }
+.challenge .scene { font-size:0.8em; color:#9d96d9; margin-bottom:6px; font-style:italic; }
+.challenge .prompt { font-size:0.92em; line-height:1.5; margin-bottom:10px; color:#e8e6ff; white-space:pre-line; }
+.opts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.opt-btn { background:#3a3480; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold; }
+.opt-btn:hover { background:#524acb; }
+input[type=text] { padding:10px; font-size:1em; border-radius:8px; border:none; width:60%; margin-right:8px; }
+.submit-btn { background:#ef476f; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer; }
+.fb { margin-top:8px; padding:8px; border-radius:8px; font-size:0.85em; font-weight:bold; }
+.fb.ok { background:#0d2b25; color:#06d6a0; }
+.fb.bad { background:#3a1420; color:#ef476f; }
+.done-box { text-align:center; padding:20px; }
+.done-box .final { font-size:2.2em; letter-spacing:8px; color:#ffd166; margin:14px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🕵️ AKAFARAZ SPY MISSIONS 🕵️</h1>
+    <p>Choose a mission. Solve 5 clues to reveal the 5-digit code.</p>
+  </div>
+  <div id="menuView" class="menu"></div>
+  <div id="gameView" class="panel" style="display:none;"></div>
+</div>
+
+<script>
+function buildGrid(counts){
+  let arr = [];
+  Object.keys(counts).forEach(e => { for(let i=0;i<counts[e];i++) arr.push(e); });
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr.join(' ');
+}
+
+// 9 species now (was 7), tighter/closer counts, 4 pure decoys instead of 2
+const animalCounts = {'🦁':6,'🐯':7,'🐆':8,'🐊':9,'🦏':6,'🐵':5,'🐘':4,'🦒':3,'🦓':2};
+// 9 shapes now, closer counts, 4 pure decoys
+const shapeCounts = {'🔵':7,'🔺':8,'⭐':9,'🔷':6,'➕':7,'🟦':5,'❤️':4,'🌙':3,'☀️':5};
+
+const missions = [
+{
+  id:1, tier:'t1', tierLabel:'AGES 6-8', title:'Operation Zookeeper', icon:'🦁',
+  desc:'A BIG jungle grid with 9 animals — count carefully!',
+  grid:()=>buildGrid(animalCounts),
+  gridNote:'There are 9 different animals in the grid. You only need to count 5 of them — the rest are decoys!',
+  challenges:[
+    {prompt:'How many 🦁 lions are in the grid?', type:'mc', options:['5','6','7','8'], answer:'6'},
+    {prompt:'How many 🐯 tigers are in the grid?', type:'mc', options:['6','7','8','9'], answer:'7'},
+    {prompt:'How many 🐆 leopards are in the grid?', type:'mc', options:['7','8','9','6'], answer:'8'},
+    {prompt:'How many 🐊 crocodiles are in the grid?', type:'mc', options:['7','8','9','6'], answer:'9'},
+    {prompt:'How many 🦏 rhinos are in the grid?', type:'mc', options:['5','6','7','4'], answer:'6'}
+  ]
+},
+{
+  id:2, tier:'t1', tierLabel:'AGES 6-9', title:'Operation Shape Hunt', icon:'🔺',
+  desc:'A packed grid with 9 shapes — spot the ones that matter.',
+  grid:()=>buildGrid(shapeCounts),
+  gridNote:'There are 9 different shapes in the grid. You only need to count 5 of them — the rest are decoys!',
+  challenges:[
+    {prompt:'How many 🔵 circles are in the grid?', type:'mc', options:['6','7','8','9'], answer:'7'},
+    {prompt:'How many 🔺 triangles are in the grid?', type:'mc', options:['7','8','9','6'], answer:'8'},
+    {prompt:'How many ⭐ stars are in the grid?', type:'mc', options:['8','9','7','6'], answer:'9'},
+    {prompt:'How many 🔷 diamonds are in the grid?', type:'mc', options:['5','6','7','4'], answer:'6'},
+    {prompt:'How many ➕ crosses are in the grid?', type:'mc', options:['6','7','8','9'], answer:'7'}
+  ]
+},
+{
+  id:3, tier:'t2', tierLabel:'AGES 8-10', title:'Operation Puzzle Cove', icon:'⚓',
+  desc:'An adventure at sea — help Captain Puzzle find the treasure!',
+  story:'Captain Puzzle\'s ship has washed up near a mysterious cove. Legend says a treasure chest is hidden here, locked with a 5-digit code. Sail through each part of the cove to uncover it!',
+  challenges:[
+    {scene:'⛵ The Lookout Tower', prompt:'The lookout spots wave patterns rolling in: 1, 4, 9, 16, 25 (these are square numbers). What is the LAST digit of the NEXT number in this pattern?', type:'mc', options:['4','5','6','7'], answer:'6', hint:'The next square number is 36 — its last digit is 6.'},
+    {scene:'🐚 Shell Island', prompt:'Captain Puzzle finds 8 seashells lined up in a row, numbered 1 to 8. Every 3rd shell (counting from shell #1) is secretly spotted. How many spotted shells are there?', type:'mc', options:['1','2','3','4'], answer:'2', hint:'Shells #3 and #6 are spotted.'},
+    {scene:'🗺️ The Old Map', prompt:'The map margin has a code: ▲ = 4, ● = 3. Solve: ▲ + ● − 2 = ?', type:'mc', options:['3','4','5','6'], answer:'5'},
+    {scene:'🌉 The Rope Bridge', prompt:'A rope bridge has planks numbered 1 through 9. Captain Puzzle may only step on planks that are multiples of 3. How many planks will she step on?', type:'mc', options:['2','3','4','5'], answer:'3', hint:'Multiples of 3 between 1 and 9: 3, 6, 9.'},
+    {scene:'🔒 The Treasure Chest', prompt:'The final lock needs: HALF of 14.', type:'mc', options:['6','7','8','5'], answer:'7'}
+  ]
+},
+{
+  id:4, tier:'t2', tierLabel:'AGES 8-10', title:'Operation Star Quest', icon:'🚀',
+  desc:'Blast off with Commander Nova to unlock the airlock code!',
+  story:'Commander Nova\'s ship has drifted into an uncharted star system. To get back home, the airlock needs a 5-digit code hidden across five parts of the ship. Explore each one!',
+  challenges:[
+    {scene:'🔭 The Observation Deck', prompt:'Commander Nova watches a row of blinking stars follow this pattern: 25, 21, 17, 13, ?. What comes next?', type:'mc', options:['8','9','10','7'], answer:'9'},
+    {scene:'🛸 The UFO Bay', prompt:'A UFO has 9 windows. 4 of them are lit up. How many windows are dark?', type:'mc', options:['4','5','6','3'], answer:'5'},
+    {scene:'👽 The Alien Console', prompt:'The alien console uses symbols: ★ = 6, ◆ = 2. What is ★ ÷ ◆?', type:'mc', options:['2','3','4','5'], answer:'3'},
+    {scene:'🪐 The Space Station Module', prompt:'One module of the space station is shaped like an octagon. How many sides does an octagon have?', type:'mc', options:['6','7','8','9'], answer:'8'},
+    {scene:'🚪 The Airlock', prompt:'The airlock needs the SMALLEST prime number that is greater than 5.', type:'mc', options:['6','7','8','9'], answer:'7', hint:'Primes after 5 are 7, 11, 13... the smallest is 7.'}
+  ]
+},
+{
+  id:5, tier:'t3', tierLabel:'AGES 10-12', title:'Operation Cipher Bay', icon:'🔑',
+  desc:'A true spy mix — alphabet codes, Morse, and layered math.',
+  challenges:[
+    {prompt:'ALPHABET CODE: A=1, B=2, C=3 ... Z=26. Find the value of the letter M, then give ONLY the LAST digit of that value.', type:'mc', options:['1','3','5','7'], answer:'3', hint:'M=13, last digit is 3.'},
+    {prompt:'MORSE CODE: In Morse, digits have their own patterns. "−...." (one dash, four dots) represents the number 6. Decode "−....". What digit is it?', type:'mc', options:['5','6','7','8'], answer:'6'},
+    {prompt:'SYMBOL MATH: ★ = 5, ● = 3, ▲ = 2. Solve: (★ − ●) × ▲', type:'mc', options:['2','4','6','8'], answer:'4'},
+    {prompt:'PATTERN: 3, 6, 12, 24, ?. Give ONLY the LAST digit of the next number.', type:'mc', options:['6','7','8','9'], answer:'8', hint:'Next number is 48 — last digit is 8.'},
+    {prompt:'FINAL TWIST: Add together the four digits you already found in this mission. Divide the total by 7 and find the REMAINDER. That remainder is your fifth digit.', type:'text', answer:'0', hint:'3+6+4+8=21, and 21÷7 has no remainder.'}
+  ]
+},
+{
+  id:6, tier:'t3', tierLabel:'AGES 10-12', title:'Operation Number Maze', icon:'🧭',
+  desc:'Careful reading beats quick math in this maze of word problems.',
+  challenges:[
+    {prompt:'A vault has 40 seats. 27 are occupied. How many are empty? Give ONLY the LAST digit of your answer.', type:'mc', options:['1','2','3','4'], answer:'3'},
+    {prompt:'What is the remainder when 53 is divided by 7?', type:'mc', options:['2','3','4','5'], answer:'4'},
+    {prompt:'24 gems are split evenly among 4 explorers. Each explorer then gives away 1 gem. How many gems does each explorer have now?', type:'mc', options:['4','5','6','7'], answer:'5'},
+    {prompt:'A torch is lit at 3:00 and burns for 17 hours (24-hour clock). What hour does it go out? Give ONLY the LAST digit.', type:'mc', options:['9','0','1','2'], answer:'0', hint:'3+17=20, which is hour 20 — last digit is 0.'},
+    {prompt:'If 2x − 3 = 9, what is x?', type:'mc', options:['5','6','7','8'], answer:'6'}
+  ]
+},
+{
+  id:7, tier:'t3', tierLabel:'AGES 12-15', title:'Operation Shadow Code', icon:'📡',
+  desc:'A layered cipher mission — Caesar, binary, Roman numerals, and prime logic.',
+  challenges:[
+    {prompt:'CAESAR CIPHER: The word below was made by shifting every letter FORWARD by 5 positions in the alphabet:\n\nJ N L M Y\n\nShift each letter BACK by 5 to decode it. It spells a number word — what digit is it?', type:'text', answer:'8', hint:'J-5=E, N-5=I, L-5=G, M-5=H, Y-5=T → EIGHT'},
+    {prompt:'BINARY: Convert 1101 to a decimal number, then give ONLY the LAST digit.', type:'mc', options:['1','2','3','4'], answer:'3', hint:'1101 in binary = 13 in decimal.'},
+    {prompt:'ROMAN NUMERALS: Solve XV − IV, then give ONLY the LAST digit.', type:'mc', options:['0','1','2','9'], answer:'1', hint:'XV=15, IV=4, 15-4=11.'},
+    {prompt:'PRIME LOGIC: A 2-digit prime number is between 30 and 50. The sum of its two digits equals 10. Find the number, then give ONLY its LAST digit.\n(Candidates to check: 37, 41, 43, 47)', type:'mc', options:['1','3','7','9'], answer:'7', hint:'3+7=10, so the number is 37.'},
+    {prompt:'FINAL TWIST: Add together the four digits you already found in this mission. Divide the total by 9 and find the REMAINDER. That remainder is your fifth digit.', type:'text', answer:'1', hint:'8+3+1+7=19, 19÷9=2 remainder 1.'}
+  ]
+},
+{
+  id:8, tier:'t3', tierLabel:'AGES 12-15', title:'Operation Enigma', icon:'🧩',
+  desc:'The hardest mission — multi-step algebra and a cumulative final twist.',
+  challenges:[
+    {prompt:'Think of a number. Subtract 5. Multiply the result by 3. Add 6. You get 15. What was the original number?', type:'text', answer:'8', hint:'(x−5)×3+6=15 → (x−5)×3=9 → x−5=3 → x=8'},
+    {prompt:'Four consecutive whole numbers add up to 30. What is the SMALLEST of the four?', type:'text', answer:'6', hint:'6+7+8+9=30'},
+    {prompt:'A 3-digit palindrome number (reads the same forwards and backwards) starts with 3, and its three digits add up to 15. What is its MIDDLE digit?', type:'text', answer:'9', hint:'3_3, and 3+x+3=15, so x=9 → 393'},
+    {prompt:'Solve LX − XV (Roman numerals), then give ONLY the LAST digit.', type:'mc', options:['4','5','6','9'], answer:'5', hint:'LX=60, XV=15, 60-15=45.'},
+    {prompt:'FINAL TWIST: Add together the four digits you already found in this mission. Divide the total by 9 and find the REMAINDER. That remainder is your fifth digit.', type:'text', answer:'1', hint:'8+6+9+5=28, 28÷9=3 remainder 1.'}
+  ]
+}
+];
+
+function renderMenu(){
+  const menu = document.getElementById('menuView');
+  menu.innerHTML = missions.map(m => `
+    <div class="card" onclick="openMission(${m.id})">
+      <span class="tier ${m.tier}">${m.tierLabel}</span>
+      <h3>${m.icon} ${m.title}</h3>
+      <p>${m.desc}</p>
+    </div>
+  `).join('');
+}
+
+function backToMenu(){
+  document.getElementById('gameView').style.display='none';
+  document.getElementById('menuView').style.display='grid';
+}
+
+function openMission(id){
+  const mission = missions.find(m=>m.id===id);
+  document.getElementById('menuView').style.display='none';
+  const view = document.getElementById('gameView');
+  view.style.display='block';
+
+  let solved = new Array(5).fill(false);
+  let revealed = ['?','?','?','?','?'];
+  const gridHTML = mission.grid ? mission.grid() : null;
+
+  function render(){
+    view.innerHTML = `
+      <button class="back-btn" onclick="backToMenu()">← Missions</button>
+      <h2>${mission.icon} ${mission.title}</h2>
+      <div class="code-track">
+        ${revealed.map((d,i)=>`<div class="code-slot ${solved[i]?'on':''}">${d}</div>`).join('')}
+      </div>
+      ${gridHTML ? `<div class="grid-box">${gridHTML}</div><div class="grid-note">${mission.gridNote}</div>` : ''}
+      ${mission.story ? `<div class="story-box">${mission.story}</div>` : ''}
+      <div id="challenges"></div>
+    `;
+    const cWrap = document.getElementById('challenges');
+    mission.challenges.forEach((c,i)=>{
+      const locked = i>0 && !solved[i-1];
+      const div = document.createElement('div');
+      div.className = `challenge ${locked?'locked':''} ${solved[i]?'solved':''}`;
+      let inner = `<h4>Clue ${i+1}</h4>`;
+      if(c.scene) inner += `<div class="scene">${c.scene}</div>`;
+      inner += `<div class="prompt">${c.prompt}</div>`;
+      if(!solved[i]){
+        if(c.type==='mc'){
+          inner += `<div class="opts">${c.options.map(o=>`<button class="opt-btn" data-i="${i}" data-v="${o}">${o}</button>`).join('')}</div>`;
+        } else {
+          inner += `<input type="text" data-i="${i}" placeholder="Type your answer"><button class="submit-btn" data-i="${i}">Submit</button>`;
+        }
+      } else {
+        inner += `<div class="fb ok">✅ Correct — digit revealed: ${c.answer}</div>`;
+      }
+      inner += `<div class="fb-slot" id="fb${i}"></div>`;
+      div.innerHTML = inner;
+      cWrap.appendChild(div);
+    });
+
+    cWrap.querySelectorAll('.opt-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>check(parseInt(btn.dataset.i), btn.dataset.v));
+    });
+    cWrap.querySelectorAll('.submit-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const idx = parseInt(btn.dataset.i);
+        const input = cWrap.querySelector(`input[data-i="${idx}"]`);
+        check(idx, input.value.trim());
+      });
+    });
+  }
+
+  function check(i, val){
+    const c = mission.challenges[i];
+    const fb = document.getElementById(`fb${i}`);
+    if(val.toLowerCase() === c.answer.toLowerCase()){
+      solved[i] = true;
+      revealed[i] = c.answer;
+      if(solved.every(s=>s)){
+        setTimeout(()=>showDone(), 600);
+      } else {
+        render();
+      }
+    } else {
+      fb.innerHTML = `<div class="fb bad">❌ Not quite — try again.${c.hint ? '' : ''}</div>`;
+    }
+  }
+
+  function showDone(){
+    view.innerHTML = `
+      <button class="back-btn" onclick="backToMenu()">← Missions</button>
+      <div class="done-box">
+        <div style="font-size:2.5em;">🏆</div>
+        <h2>Mission Complete!</h2>
+        <div class="final">${revealed.join(' ')}</div>
+        <p>Show this code to the booth staff.</p>
+      </div>
+    `;
+  }
+
+  render();
+}
+
+renderMenu();
+</script>
+</body>
+</html>
